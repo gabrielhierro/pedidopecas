@@ -68,7 +68,9 @@ class Pedido(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     cliente_id = db.Column(db.Integer, db.ForeignKey("clientes.id"), nullable=False, index=True)
     status = db.Column(db.String(20), nullable=False, default=STATUS_PENDENTE, index=True)
-    criado_em = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC))
+    criado_em = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
+    )
     total = db.Column(db.Numeric(12, 2, asdecimal=True), nullable=False)
 
     cliente = db.relationship("Cliente", back_populates="pedidos")

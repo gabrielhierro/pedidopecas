@@ -14,8 +14,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.constantes import (
     STATUS_CANCELADO,
-    STATUS_ENVIADO,
     STATUS_ENTREGUE,
+    STATUS_ENVIADO,
     STATUS_PENDENTE,
     STATUS_SEPARANDO,
 )
@@ -272,9 +272,7 @@ def _criar_produtos() -> list[Produto]:
 
 
 def _criar_clientes() -> list[Cliente]:
-    return [
-        Cliente(nome=nome, tipo=tipo, cidade=cidade) for nome, tipo, cidade in CLIENTES_SEED
-    ]
+    return [Cliente(nome=nome, tipo=tipo, cidade=cidade) for nome, tipo, cidade in CLIENTES_SEED]
 
 
 def _criar_pedido_seed(rng, clientes, vendaveis, indice: int, agora: datetime) -> None:

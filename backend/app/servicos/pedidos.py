@@ -108,7 +108,9 @@ def atualizar_status(pedido_id: int, novo_status: object) -> dict:
 
 def _devolver_estoque(pedido: Pedido) -> None:
     itens = list(pedido.itens)
-    produtos = {produto.id: produto for produto in _travar_produtos([item.produto_id for item in itens])}
+    produtos = {
+        produto.id: produto for produto in _travar_produtos([item.produto_id for item in itens])
+    }
     for item in itens:
         produtos[item.produto_id].estoque += item.quantidade
 

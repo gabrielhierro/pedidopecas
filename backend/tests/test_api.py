@@ -53,7 +53,10 @@ def test_pedido_valido_baixa_estoque(client):
     with patch("app.servicos.webhooks.requests.post") as mock_post:
         resp = http.post(
             "/api/pedidos",
-            json={"cliente_id": ids["cliente"], "itens": [{"produto_id": ids["p1"], "quantidade": 3}]},
+            json={
+                "cliente_id": ids["cliente"],
+                "itens": [{"produto_id": ids["p1"], "quantidade": 3}],
+            },
         )
     assert resp.status_code == 201
     dados = resp.get_json()
@@ -80,7 +83,10 @@ def test_cancelamento_devolve_estoque(client):
     with patch("app.servicos.webhooks.requests.post"):
         criado = http.post(
             "/api/pedidos",
-            json={"cliente_id": ids["cliente"], "itens": [{"produto_id": ids["p1"], "quantidade": 4}]},
+            json={
+                "cliente_id": ids["cliente"],
+                "itens": [{"produto_id": ids["p1"], "quantidade": 4}],
+            },
         ).get_json()
 
     resp = http.patch(f"/api/pedidos/{criado['id']}/status", json={"status": "CANCELADO"})
@@ -94,7 +100,10 @@ def test_transicao_status_invalida(client):
     with patch("app.servicos.webhooks.requests.post"):
         criado = http.post(
             "/api/pedidos",
-            json={"cliente_id": ids["cliente"], "itens": [{"produto_id": ids["p1"], "quantidade": 1}]},
+            json={
+                "cliente_id": ids["cliente"],
+                "itens": [{"produto_id": ids["p1"], "quantidade": 1}],
+            },
         ).get_json()
 
     resp = http.patch(f"/api/pedidos/{criado['id']}/status", json={"status": "ENTREGUE"})
@@ -115,6 +124,9 @@ def test_falha_webhook_nao_quebra_pedido(client):
     with patch("app.servicos.webhooks.requests.post", side_effect=RuntimeError("n8n offline")):
         resp = http.post(
             "/api/pedidos",
-            json={"cliente_id": ids["cliente"], "itens": [{"produto_id": ids["p1"], "quantidade": 1}]},
+            json={
+                "cliente_id": ids["cliente"],
+                "itens": [{"produto_id": ids["p1"], "quantidade": 1}],
+            },
         )
     assert resp.status_code == 201
