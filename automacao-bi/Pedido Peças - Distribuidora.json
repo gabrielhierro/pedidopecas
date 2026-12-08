@@ -1,0 +1,189 @@
+{
+  "name": "Pedido Peças - Distribuidora",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pedidopecas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b55223ae-36d6-441d-bf04-528bdff7cd77",
+      "name": "Webhook",
+      "webhookId": "b157ca6f-092c-4796-84a9-a3f99b25a306"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d7a52d26-bd78-4111-a21a-537ebf3fbb85",
+              "leftValue": "={{ $json.body.evento }}",
+              "rightValue": "estoque.baixo",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e1e9bf03-8132-4344-a881-fa62ef16b230",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "1276218620",
+        "text": "=🚨 *ALERTA DE ESTOQUE CRÍTICO — PedidoPeças*  *Peça:* {{ $json.body.dados.nome }} ({{ $json.body.dados.sku }}) *Estoque atual:* {{ $json.body.dados.estoque }} un. *Estoque mínimo:* {{ $json.body.dados.estoque_minimo }} un.  _Reposição imediata recomendada._",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "d377aec5-7f53-44f0-b54f-45c7bae94c22",
+      "name": "Send a text message",
+      "webhookId": "b9241a76-118f-472f-8756-ad70bbb29db1",
+      "credentials": {
+        "telegramApi": {
+          "id": "9ByfLZ62LgfTJwBT",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30614c3a-cc0e-45d4-b838-da6dbfcc6238",
+              "leftValue": "={{ $json.body.evento }}",
+              "rightValue": "pedido.criado",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        96
+      ],
+      "id": "6b4369fa-2e89-4d3a-b4f2-4f6d13614f31",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "1276218620",
+        "text": "=📦 *NOVO PEDIDO RECEBIDO #{{ $json.body.dados.pedido_id }}*\n\n*Cliente:* {{ $json.body.dados.cliente.nome }} ({{ $json.body.dados.cliente.cidade }})\n*Valor Total:* R$ {{ $json.body.dados.total }}\n*Qtd. de SKUs:* {{ $json.body.dados.itens.length }} item(ns)\n\n_Liberado para separação no estoque._",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "b9332362-8128-4e6b-8e71-1dca1cf887ed",
+      "name": "Send a text message1",
+      "webhookId": "0441a91d-87ac-4651-b999-cd4e2e42523c",
+      "credentials": {
+        "telegramApi": {
+          "id": "9ByfLZ62LgfTJwBT",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "845e82a7-b4de-4938-8c87-6b55ce6c2cce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0145646ac95811ec44a519cae229a7a0d9e1ba40d3a8ab9377963aeaabb42bb4"
+  },
+  "nodeGroups": [],
+  "id": "bvksnjTzk9B3mhSN",
+  "tags": []
+}

@@ -1,0 +1,130 @@
+{
+  "name": "Pedido Peças - Distribuidora 2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb74a2de-a132-4ef0-93ad-9fead91f4522",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:5000/api/produtos/estoque-critico",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "35a99914-d8b2-4c96-a715-4439f5ffdc97",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const produtos = $input.first().json.produtos || [];\nif (produtos.length === 0) {\n  return [{ json: { mensagem: \"✅ Nenhum item em estoque crítico hoje.\" } }];\n}\nconst linhas = produtos.map(p => `• *${p.sku}* — ${p.nome} (Atual: ${p.estoque} / Mín: ${p.estoque_minimo})`);\nreturn [{\n  json: {\n    mensagem: `📋 *RELATÓRIO DIÁRIO DE REPOSIÇÃO (${produtos.length} itens)*\\n\\n${linhas.join(\"\\n\")}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "adbe4b45-512d-4aa8-b131-8a4f75c3c645",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "1276218620",
+        "text": "={{ $json.mensagem }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "93f846b8-efa7-4153-a855-2934e3a58be0",
+      "name": "Send a text message",
+      "webhookId": "687f8a26-0746-4ce8-9e3f-912abf7e11b5",
+      "credentials": {
+        "telegramApi": {
+          "id": "9ByfLZ62LgfTJwBT",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "0a9f5ef3-901f-4be1-9fdb-a5dc8798b266",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0145646ac95811ec44a519cae229a7a0d9e1ba40d3a8ab9377963aeaabb42bb4"
+  },
+  "nodeGroups": [],
+  "id": "1L68X7nDVA0wE8VA",
+  "tags": []
+}

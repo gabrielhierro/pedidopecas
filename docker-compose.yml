@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pedidopecas
+      POSTGRES_PASSWORD: pedidopecas
+      POSTGRES_DB: pedidopecas
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pedidopecas"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://pedidopecas:pedidopecas@db:5432/pedidopecas
+      CORS_ORIGINS: http://localhost:3000
+      SEED_ON_START: "true"
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5000
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
